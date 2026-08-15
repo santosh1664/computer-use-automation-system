@@ -72,4 +72,23 @@ describe("CapabilityArtifactSchema", () => {
 
     expect(() => CapabilityArtifactSchema.parse(invalid)).toThrow();
   });
+
+  it("accepts multiple ordered locator candidates with an optional role hint, and the extended provenance fields", () => {
+    const withFallbackAndProvenance = structuredClone(artifact);
+    (withFallbackAndProvenance.steps[1] as { target: { locators: unknown[] } }).target.locators = [
+      { strategy: "label", value: "Member ID", robustness: "primary: accessible label" },
+      { strategy: "role", value: "Member ID", role: "textbox", robustness: "fallback: accessible role" },
+      { strategy: "css", value: "[data-testid='member-id']", robustness: "last resort: stable data attribute" }
+    ];
+    (withFallbackAndProvenance as { provenance: Record<string, unknown> }).provenance = {
+      ...withFallbackAndProvenance.provenance,
+      discoveryMethod: "llm-discovery",
+      plannerDecisionCount: 3,
+      bootstrapStepCount: 1
+    };
+
+    const parsed = CapabilityArtifactSchema.parse(withFallbackAndProvenance);
+    expect(parsed.steps[1].target.locators).toHaveLength(3);
+    expect(parsed.provenance.discoveryMethod).toBe("llm-discovery");
+  });
 });

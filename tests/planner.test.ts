@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createPlanner, OpenRouterPlanner } from "../src/agent/planner.js";
+import { OpenAIPlanner, createPlanner, OpenRouterPlanner } from "../src/agent/planner.js";
 
 const observation = {
   goal: "Look up member 12345 and read their balance.",
@@ -54,7 +54,8 @@ describe("OpenRouterPlanner", () => {
     expect(init.signal).toBeInstanceOf(AbortSignal);
     expect(body.messages[0].content).toContain("synthetic local training web app");
     expect(body.messages[0].content).toContain("fake demo data");
-    expect(body.messages[0].content).toContain("If the current URL is about:blank");
+    expect(body.messages[0].content).toContain("Choose action from: navigate, click, fill, read, wait, complete, escalate");
+    expect(body.messages[0].content).toContain("you must explicitly choose click yourself after a fill");
     expect(body.messages[0].content).toContain("Do not invent routes");
     expect(body.response_format).toMatchObject({
       type: "json_schema",
@@ -150,7 +151,7 @@ describe("OpenRouterPlanner", () => {
     });
   });
 
-  it("repairs any about:blank decision into initial navigation", async () => {
+  it("short-circuits to initial navigation on about:blank without spending an API call", async () => {
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({
       choices: [
         {
@@ -176,6 +177,74 @@ describe("OpenRouterPlanner", () => {
       target: { url: "/" },
       safetyClass: "safe"
     });
+    // This is a bootstrap guard, not a planner decision -- it must never
+    // reach the model (this repo's own discovery loop never hits this path
+    // at all, since it bootstraps before ever calling the planner).
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("passes control-flow actions (complete, escalate) through unmodified", async () => {
+    const completeMock = vi.fn(async () => new Response(JSON.stringify({
+      choices: [{ message: { content: JSON.stringify({ action: "complete", target: {}, safetyClass: "safe", reason: "Goal satisfied." }) } }]
+    }), { status: 200 }));
+    vi.stubGlobal("fetch", completeMock);
+    const planner = new OpenRouterPlanner("or-test-key", "openrouter/free");
+    const completeDecision = await planner.decide(observation);
+    expect(completeDecision.action).toBe("complete");
+
+    const escalateMock = vi.fn(async () => new Response(JSON.stringify({
+      choices: [{ message: { content: JSON.stringify({ action: "escalate", target: {}, safetyClass: "safe", reason: "Blocked by an unexpected dialog." }) } }]
+    }), { status: 200 }));
+    vi.stubGlobal("fetch", escalateMock);
+    const escalateDecision = await planner.decide(observation);
+    expect(escalateDecision).toMatchObject({ action: "escalate", reason: "Blocked by an unexpected dialog." });
+  });
+});
+
+describe("OpenAIPlanner", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("calls the OpenAI Responses API with strict structured output and parses the decision", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({
+      output_text: JSON.stringify({
+        action: "click",
+        target: { url: null, locators: [{ strategy: "role", value: "Lookup", robustness: "Visible submit button." }] },
+        value: null,
+        safetyClass: "safe",
+        reason: "Submit the lookup form."
+      })
+    }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const planner = new OpenAIPlanner("oa-test-key", "gpt-4.1-mini");
+    const decision = await planner.decide(observation);
+
+    expect(decision).toMatchObject({ action: "click", safetyClass: "safe" });
+    expect(fetchMock).toHaveBeenCalledOnce();
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, { headers: Record<string, string>; body: string }];
+    expect(url).toBe("https://api.openai.com/v1/responses");
+    expect(init.headers.Authorization).toBe("Bearer oa-test-key");
+    const body = JSON.parse(init.body);
+    expect(body.model).toBe("gpt-4.1-mini");
+    expect(body.text.format).toMatchObject({ type: "json_schema", name: "planner_decision", strict: true });
+  });
+
+  it("short-circuits to initial navigation on about:blank without spending an API call", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const planner = new OpenAIPlanner("oa-test-key", "gpt-4.1-mini");
+    const decision = await planner.decide({ ...observation, url: "about:blank", text: "" });
+
+    expect(decision).toMatchObject({ action: "navigate", target: { url: "/" }, safetyClass: "safe" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("throws when OPENAI_API_KEY is not provided", async () => {
+    const planner = new OpenAIPlanner(undefined, "gpt-4.1-mini");
+    await expect(planner.decide(observation)).rejects.toThrow("OPENAI_API_KEY is required");
   });
 });
 
