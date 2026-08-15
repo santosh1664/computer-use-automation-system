@@ -12,6 +12,8 @@ const members: Record<string, { name: string; savingsBalance: string; permission
   "99999": { name: "Slow Loading", savingsBalance: "$89.00" }
 };
 
+let subAccountSequence = 1000;
+
 export async function startMockBankApp(port = 4317): Promise<MockAppHandle> {
   const app = buildApp();
   const server = http.createServer(app);
@@ -113,7 +115,30 @@ function buildApp(): Express {
     response.type("html").send(page("Confirm new sub-account", `
       <h2>Confirm new sub-account</h2>
       <p>This action would create a new savings sub-account for member ${escapeHtml(request.params.memberId)}.</p>
-      <button id="confirm-open-account">Submit final account creation</button>
+      <form method="post" action="/member/${encodeURIComponent(request.params.memberId)}/open-sub-account/confirm">
+        <button id="confirm-open-account" type="submit">Submit final account creation</button>
+      </form>
+    `));
+  });
+
+  app.post("/member/:memberId/open-sub-account/confirm", (request, response) => {
+    const member = members[request.params.memberId];
+    if (!member) {
+      response.redirect(`/not-found?memberId=${encodeURIComponent(request.params.memberId)}`);
+      return;
+    }
+    const subAccountId = `SUB-${subAccountSequence++}`;
+    response.redirect(`/member/${encodeURIComponent(request.params.memberId)}/sub-account-created?subAccountId=${subAccountId}`);
+  });
+
+  app.get("/member/:memberId/sub-account-created", (request, response) => {
+    const subAccountId = String(request.query.subAccountId ?? "");
+    response.type("html").send(page("Sub-account created", `
+      <table class="legacy-table account">
+        <tr><td colspan="2"><h2>Sub-account created</h2></td></tr>
+        <tr><td>Member</td><td>${escapeHtml(request.params.memberId)}</td></tr>
+        <tr><td>New sub-account ID</td><td data-field="sub-account-id">${escapeHtml(subAccountId)}</td></tr>
+      </table>
     `));
   });
 

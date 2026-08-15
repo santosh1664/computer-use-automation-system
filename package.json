@@ -10,7 +10,8 @@
     "app": "tsx src/cli.ts app",
     "discover": "tsx src/cli.ts discover",
     "replay": "tsx src/cli.ts replay",
-    "handoff": "tsx src/cli.ts handoff",
+    "operator": "tsx src/cli.ts operator",
+    "resume": "tsx src/cli.ts resume",
     "demo": "tsx src/cli.ts demo"
   },
   "dependencies": {
