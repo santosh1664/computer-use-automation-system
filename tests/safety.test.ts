@@ -33,6 +33,52 @@ describe("guardrails", () => {
     expect(result).toMatchObject({ allowed: false, reason: "origin_not_allowed" });
   });
 
+  it("blocks routes on an allowed origin that are not in the allowlist", () => {
+    const result = checkActionAllowed({
+      safety,
+      url: "http://127.0.0.1:4317/admin/wire-transfer",
+      action: "click",
+      safetyClass: "safe"
+    });
+
+    expect(result).toMatchObject({ allowed: false, reason: "route_not_allowed" });
+  });
+
+  it("treats a bare \"/\" prefix as the literal root route, not a wildcard", () => {
+    const result = checkActionAllowed({
+      safety,
+      url: "http://127.0.0.1:4317/settings",
+      action: "click",
+      safetyClass: "safe"
+    });
+
+    expect(result).toMatchObject({ allowed: false, reason: "route_not_allowed" });
+  });
+
+  it("allows every route only when the policy explicitly says so with \"*\"", () => {
+    const wildcardSafety: SafetyPolicy = { ...safety, allowedRoutePrefixes: ["*"] };
+    const result = checkActionAllowed({
+      safety: wildcardSafety,
+      url: "http://127.0.0.1:4317/anything/at/all",
+      action: "click",
+      safetyClass: "safe"
+    });
+
+    expect(result.allowed).toBe(true);
+  });
+
+  it("blocks action types outside the allowlist", () => {
+    const restricted: SafetyPolicy = { ...safety, allowedActions: ["navigate"] };
+    const result = checkActionAllowed({
+      safety: restricted,
+      url: "http://127.0.0.1:4317/member/12345",
+      action: "click",
+      safetyClass: "safe"
+    });
+
+    expect(result).toMatchObject({ allowed: false, reason: "action_not_allowed" });
+  });
+
   it("requires handoff for risky actions under conservative policy", () => {
     const result = checkActionAllowed({
       safety,
