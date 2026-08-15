@@ -9,7 +9,9 @@ export type SafetyClass = z.infer<typeof SafetyClassSchema>;
 export const LocatorSchema = z.object({
   strategy: z.enum(["role", "label", "text", "css", "xpath"]),
   value: z.string().min(1),
-  robustness: z.string().min(1)
+  robustness: z.string().min(1),
+  /** Accessible role name, used only when strategy is "role" (defaults to "button"). */
+  role: z.string().optional()
 });
 export type Locator = z.infer<typeof LocatorSchema>;
 
@@ -88,7 +90,12 @@ export const CapabilityArtifactSchema = z.object({
   provenance: z.object({
     recordedBy: z.string().min(1),
     recordedAt: z.string().datetime(),
-    evidenceRunId: z.string().min(1)
+    evidenceRunId: z.string().min(1),
+    /** How the flow was produced -- llm-discovered, scripted, or hand-authored. */
+    discoveryMethod: z.enum(["llm-discovery", "scripted-discovery", "handcrafted-fixture"]).optional(),
+    /** Steps chosen by the planner, vs. system/bootstrap steps recorded without asking it. */
+    plannerDecisionCount: z.number().int().nonnegative().optional(),
+    bootstrapStepCount: z.number().int().nonnegative().optional()
   })
 });
 export type CapabilityArtifact = z.infer<typeof CapabilityArtifactSchema>;
