@@ -3,6 +3,10 @@ dist/
 .evidence-tmp/
 tmp/
 .env
+.env.*
+!.env.example
 .DS_Store
 playwright-report/
 test-results/
+*.log
+.claude/
