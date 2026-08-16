@@ -1,0 +1,11 @@
+{
+  "status": "success",
+  "runId": "replay-2026-08-16T21-54-54-283Z",
+  "outputs": {
+    "subAccountId": "SUB-1000"
+  },
+  "evidence": [
+    "evidence/handoff/submit-final-account-creation-intervention.png",
+    "evidence/handoff/replay-success.png"
+  ]
+}

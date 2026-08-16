@@ -1,0 +1,33 @@
+[
+  {
+    "timestamp": "2026-08-16T21:54:54.466Z",
+    "phase": "INTERVENTION_REQUIRED",
+    "detail": {
+      "stepId": "submit-final-account-creation",
+      "reason": "risky_action_requires_handoff"
+    }
+  },
+  {
+    "timestamp": "2026-08-16T21:54:54.466Z",
+    "phase": "AUTOMATION_PAUSED"
+  },
+  {
+    "timestamp": "2026-08-16T21:54:54.885Z",
+    "phase": "HUMAN_CONTROL",
+    "detail": {
+      "operatorId": "demo-operator"
+    }
+  },
+  {
+    "timestamp": "2026-08-16T21:54:55.392Z",
+    "phase": "RESUME_REQUESTED",
+    "detail": {
+      "operatorId": "demo-operator",
+      "decision": "resume"
+    }
+  },
+  {
+    "timestamp": "2026-08-16T21:54:55.476Z",
+    "phase": "AUTOMATION_RUNNING"
+  }
+]

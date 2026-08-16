@@ -1,0 +1,133 @@
+{
+  "schemaVersion": "1.0",
+  "capabilityId": "member.lookup-savings-balance",
+  "name": "Lookup member savings balance",
+  "description": "Search for a member and return their current savings balance from the account summary screen.",
+  "target": {
+    "appFamily": "mock-legacy-bank",
+    "baseUrlPattern": "http://127.0.0.1:49331",
+    "tenantCompatibility": [
+      "demo-credit-union"
+    ],
+    "allowedRoutes": [
+      "/",
+      "/lookup",
+      "/member/*",
+      "/not-found",
+      "/error/validation"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "memberId",
+      "type": "string",
+      "required": true,
+      "sensitive": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "memberName",
+      "type": "string",
+      "selector": "[data-field='member-name']"
+    },
+    {
+      "name": "savingsBalance",
+      "type": "currency",
+      "selector": "[data-field='savings-balance']"
+    }
+  ],
+  "steps": [
+    {
+      "id": "bootstrap-open-entry-point",
+      "action": "navigate",
+      "safetyClass": "safe",
+      "target": {
+        "url": "/"
+      },
+      "expected": []
+    },
+    {
+      "id": "discovered-1",
+      "action": "fill",
+      "safetyClass": "safe",
+      "target": {
+        "locators": [
+          {
+            "strategy": "label",
+            "value": "Member ID",
+            "robustness": "Visible operator label; independent of table cell order."
+          }
+        ]
+      },
+      "value": "{{memberId}}",
+      "expected": []
+    },
+    {
+      "id": "discovered-2",
+      "action": "click",
+      "safetyClass": "safe",
+      "target": {
+        "locators": [
+          {
+            "strategy": "role",
+            "value": "Lookup",
+            "robustness": "Button name is visible business copy."
+          }
+        ]
+      },
+      "expected": []
+    }
+  ],
+  "checkpoint": {
+    "type": "text",
+    "value": "Account Summary",
+    "timeoutMs": 5000
+  },
+  "errorHandlers": [
+    {
+      "outcome": "member_not_found",
+      "whenTextPresent": "No member found",
+      "classification": "business_outcome"
+    },
+    {
+      "outcome": "validation_error",
+      "whenTextPresent": "Validation error",
+      "classification": "business_outcome"
+    },
+    {
+      "outcome": "permission_denied",
+      "whenTextPresent": "Permission denied",
+      "classification": "business_outcome"
+    }
+  ],
+  "safety": {
+    "allowedOrigins": [
+      "http://127.0.0.1"
+    ],
+    "allowedRoutePrefixes": [
+      "/",
+      "/lookup",
+      "/member",
+      "/not-found",
+      "/error"
+    ],
+    "allowedActions": [
+      "navigate",
+      "fill",
+      "click",
+      "waitFor",
+      "extract",
+      "checkpoint"
+    ],
+    "riskyActionPolicy": "require_handoff"
+  },
+  "provenance": {
+    "recordedBy": "scripted-planner",
+    "recordedAt": "2026-08-16T21:54:53.378Z",
+    "evidenceRunId": "discovery-2026-08-16T21-54-53-147Z",
+    "discoveryMethod": "scripted-discovery",
+    "plannerDecisionCount": 3,
+    "bootstrapStepCount": 1
+  }
+}

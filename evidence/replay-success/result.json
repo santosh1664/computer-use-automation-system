@@ -1,0 +1,11 @@
+{
+  "status": "success",
+  "runId": "replay-2026-08-16T21-54-53-411Z",
+  "outputs": {
+    "memberName": "Avery Johnson",
+    "savingsBalance": "$4,210.44"
+  },
+  "evidence": [
+    "evidence/replay-success/replay-success.png"
+  ]
+}

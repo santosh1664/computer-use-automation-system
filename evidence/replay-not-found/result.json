@@ -1,0 +1,9 @@
+{
+  "status": "business_outcome",
+  "runId": "replay-2026-08-16T21-54-53-673Z",
+  "outcome": "member_not_found",
+  "stepId": "discovered-2",
+  "evidence": [
+    "evidence/replay-not-found/member_not_found.png"
+  ]
+}

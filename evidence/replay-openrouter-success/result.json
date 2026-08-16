@@ -1,0 +1,11 @@
+{
+  "status": "success",
+  "runId": "replay-2026-08-15T04-49-02-115Z",
+  "outputs": {
+    "memberName": "Avery Johnson",
+    "savingsBalance": "$4,210.44"
+  },
+  "evidence": [
+    "evidence/replay-openrouter-success/replay-success.png"
+  ]
+}

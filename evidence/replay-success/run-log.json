@@ -1,0 +1,84 @@
+[
+  {
+    "timestamp": "2026-08-16T21:54:53.558Z",
+    "level": "info",
+    "event": "replay_step",
+    "data": {
+      "stepId": "bootstrap-open-entry-point",
+      "action": "navigate"
+    }
+  },
+  {
+    "timestamp": "2026-08-16T21:54:53.580Z",
+    "level": "info",
+    "event": "replay_step",
+    "data": {
+      "stepId": "discovered-1",
+      "action": "fill"
+    }
+  },
+  {
+    "timestamp": "2026-08-16T21:54:53.589Z",
+    "level": "info",
+    "event": "locator_resolved",
+    "data": {
+      "stepId": "discovered-1",
+      "attempts": [
+        {
+          "index": 0,
+          "strategy": "label",
+          "value": "Member ID",
+          "outcome": "success"
+        }
+      ]
+    }
+  },
+  {
+    "timestamp": "2026-08-16T21:54:53.590Z",
+    "level": "info",
+    "event": "replay_step",
+    "data": {
+      "stepId": "discovered-2",
+      "action": "click"
+    }
+  },
+  {
+    "timestamp": "2026-08-16T21:54:53.623Z",
+    "level": "info",
+    "event": "locator_resolved",
+    "data": {
+      "stepId": "discovered-2",
+      "attempts": [
+        {
+          "index": 0,
+          "strategy": "role",
+          "value": "Lookup",
+          "outcome": "success"
+        }
+      ]
+    }
+  },
+  {
+    "timestamp": "2026-08-16T21:54:53.635Z",
+    "level": "info",
+    "event": "checkpoint_verified",
+    "data": {
+      "checkpoint": {
+        "type": "text",
+        "value": "Account Summary",
+        "timeoutMs": 5000
+      }
+    }
+  },
+  {
+    "timestamp": "2026-08-16T21:54:53.658Z",
+    "level": "info",
+    "event": "replay_success",
+    "data": {
+      "outputs": {
+        "memberName": "Avery Johnson",
+        "savingsBalance": "$4,210.44"
+      }
+    }
+  }
+]

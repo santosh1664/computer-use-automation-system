@@ -1,0 +1,31 @@
+{
+  "runId": "replay-2026-08-16T21-54-54-283Z",
+  "capabilityId": "member.open-sub-account",
+  "stepId": "submit-final-account-creation",
+  "reason": "risky_action_requires_handoff",
+  "currentUrl": "http://127.0.0.1:49331/member/12345/open-sub-account",
+  "screenshotPath": "evidence/handoff/submit-final-account-creation-intervention.png",
+  "cdpEndpoint": "http://127.0.0.1:49338",
+  "humanActionHint": {
+    "action": "click",
+    "target": {
+      "locators": [
+        {
+          "strategy": "role",
+          "value": "Submit final account creation",
+          "robustness": "Visible confirmation button with explicit, unambiguous business copy.",
+          "role": "button"
+        }
+      ]
+    }
+  },
+  "resumeSignalPath": "evidence/handoff/interventions/replay-2026-08-16T21-54-54-283Z-submit-final-account-creation.resume.json",
+  "controlLogPath": "evidence/handoff/interventions/replay-2026-08-16T21-54-54-283Z-submit-final-account-creation.control-log.json",
+  "actionsLogPath": "evidence/handoff/interventions/replay-2026-08-16T21-54-54-283Z-submit-final-account-creation.operator-actions.json",
+  "control": {
+    "owner": "human_operator",
+    "phase": "INTERVENTION_REQUIRED",
+    "session": "same_live_browser_session"
+  },
+  "createdAt": "2026-08-16T21:54:54.465Z"
+}

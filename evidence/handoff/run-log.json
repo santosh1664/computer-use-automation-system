@@ -1,0 +1,87 @@
+[
+  {
+    "timestamp": "2026-08-16T21:54:54.409Z",
+    "level": "info",
+    "event": "replay_step",
+    "data": {
+      "stepId": "open-confirmation-screen",
+      "action": "navigate"
+    }
+  },
+  {
+    "timestamp": "2026-08-16T21:54:54.466Z",
+    "level": "info",
+    "event": "intervention_created",
+    "data": {
+      "requestPath": "evidence/handoff/interventions/replay-2026-08-16T21-54-54-283Z-submit-final-account-creation.json",
+      "stepId": "submit-final-account-creation",
+      "cdpEndpoint": "http://127.0.0.1:49338"
+    }
+  },
+  {
+    "timestamp": "2026-08-16T21:54:54.466Z",
+    "level": "info",
+    "event": "automation_paused",
+    "data": {
+      "stepId": "submit-final-account-creation"
+    }
+  },
+  {
+    "timestamp": "2026-08-16T21:54:55.476Z",
+    "level": "info",
+    "event": "resume_signal_observed",
+    "data": {
+      "operatorId": "demo-operator",
+      "decision": "resume",
+      "notes": "Reviewed the live confirmation screen and approved the new sub-account."
+    }
+  },
+  {
+    "timestamp": "2026-08-16T21:54:55.476Z",
+    "level": "info",
+    "event": "human_actions_recorded",
+    "data": {
+      "stepId": "submit-final-account-creation",
+      "actions": [
+        {
+          "timestamp": "2026-08-16T21:54:54.988Z",
+          "action": "click",
+          "target": "role:Submit final account creation",
+          "outcome": "success",
+          "detail": "Operator performed the click action automation was blocked from taking, on the live session."
+        }
+      ]
+    }
+  },
+  {
+    "timestamp": "2026-08-16T21:54:55.477Z",
+    "level": "info",
+    "event": "automation_resumed",
+    "data": {
+      "stepId": "submit-final-account-creation",
+      "operatorId": "demo-operator"
+    }
+  },
+  {
+    "timestamp": "2026-08-16T21:54:55.492Z",
+    "level": "info",
+    "event": "checkpoint_verified",
+    "data": {
+      "checkpoint": {
+        "type": "text",
+        "value": "Sub-account created",
+        "timeoutMs": 5000
+      }
+    }
+  },
+  {
+    "timestamp": "2026-08-16T21:54:55.508Z",
+    "level": "info",
+    "event": "replay_success",
+    "data": {
+      "outputs": {
+        "subAccountId": "SUB-1000"
+      }
+    }
+  }
+]

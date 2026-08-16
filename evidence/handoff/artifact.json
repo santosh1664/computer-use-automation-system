@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "1.0",
+  "capabilityId": "member.open-sub-account",
+  "name": "Open a new member sub-account",
+  "description": "Navigate to a member's sub-account confirmation screen and submit the final, irreversible account-creation action.",
+  "target": {
+    "appFamily": "mock-legacy-bank",
+    "baseUrlPattern": "http://127.0.0.1:49331",
+    "tenantCompatibility": [
+      "demo-credit-union"
+    ],
+    "allowedRoutes": [
+      "/member/*"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "memberId",
+      "type": "string",
+      "required": true,
+      "sensitive": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "subAccountId",
+      "type": "string",
+      "selector": "[data-field='sub-account-id']"
+    }
+  ],
+  "steps": [
+    {
+      "id": "open-confirmation-screen",
+      "action": "navigate",
+      "safetyClass": "safe",
+      "target": {
+        "url": "/member/{{memberId}}/open-sub-account"
+      },
+      "expected": [
+        "Confirm new sub-account"
+      ]
+    },
+    {
+      "id": "submit-final-account-creation",
+      "action": "click",
+      "safetyClass": "risky",
+      "target": {
+        "locators": [
+          {
+            "strategy": "role",
+            "value": "Submit final account creation",
+            "robustness": "Visible confirmation button with explicit, unambiguous business copy.",
+            "role": "button"
+          }
+        ]
+      },
+      "expected": [
+        "Sub-account created"
+      ]
+    }
+  ],
+  "checkpoint": {
+    "type": "text",
+    "value": "Sub-account created",
+    "timeoutMs": 5000
+  },
+  "errorHandlers": [
+    {
+      "outcome": "member_not_found",
+      "whenTextPresent": "No member found",
+      "classification": "business_outcome"
+    }
+  ],
+  "safety": {
+    "allowedOrigins": [
+      "http://127.0.0.1"
+    ],
+    "allowedRoutePrefixes": [
+      "/member"
+    ],
+    "allowedActions": [
+      "navigate",
+      "fill",
+      "click",
+      "waitFor",
+      "extract",
+      "checkpoint"
+    ],
+    "riskyActionPolicy": "require_handoff"
+  },
+  "provenance": {
+    "recordedBy": "handcrafted-fixture",
+    "recordedAt": "2026-08-16T21:54:53.889Z",
+    "evidenceRunId": "handoff-demo-fixture",
+    "discoveryMethod": "handcrafted-fixture"
+  }
+}

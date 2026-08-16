@@ -1,0 +1,121 @@
+[
+  {
+    "timestamp": "2026-08-16T21:54:53.288Z",
+    "level": "info",
+    "event": "bootstrap_action",
+    "data": {
+      "action": "navigate",
+      "target": "/",
+      "note": "System bootstrap to the caller-supplied target entry point; not a planner decision."
+    }
+  },
+  {
+    "timestamp": "2026-08-16T21:54:53.304Z",
+    "level": "info",
+    "event": "planner_decision",
+    "data": {
+      "stepIndex": 0,
+      "decision": {
+        "action": "fill",
+        "target": {
+          "locators": [
+            {
+              "strategy": "label",
+              "value": "Member ID",
+              "robustness": "Visible operator label; independent of table cell order."
+            }
+          ]
+        },
+        "value": "{{memberId}}",
+        "safetyClass": "safe",
+        "reason": "Enter the caller-supplied member identifier."
+      }
+    }
+  },
+  {
+    "timestamp": "2026-08-16T21:54:53.316Z",
+    "level": "info",
+    "event": "locator_resolved",
+    "data": {
+      "stepId": "discovered-1",
+      "attempts": [
+        {
+          "index": 0,
+          "strategy": "label",
+          "value": "Member ID",
+          "outcome": "success"
+        }
+      ]
+    }
+  },
+  {
+    "timestamp": "2026-08-16T21:54:53.318Z",
+    "level": "info",
+    "event": "planner_decision",
+    "data": {
+      "stepIndex": 1,
+      "decision": {
+        "action": "click",
+        "target": {
+          "locators": [
+            {
+              "strategy": "role",
+              "value": "Lookup",
+              "robustness": "Button name is visible business copy."
+            }
+          ]
+        },
+        "safetyClass": "safe",
+        "reason": "Submit the lookup."
+      }
+    }
+  },
+  {
+    "timestamp": "2026-08-16T21:54:53.362Z",
+    "level": "info",
+    "event": "locator_resolved",
+    "data": {
+      "stepId": "discovered-2",
+      "attempts": [
+        {
+          "index": 0,
+          "strategy": "role",
+          "value": "Lookup",
+          "outcome": "success"
+        }
+      ]
+    }
+  },
+  {
+    "timestamp": "2026-08-16T21:54:53.375Z",
+    "level": "info",
+    "event": "planner_decision",
+    "data": {
+      "stepIndex": 2,
+      "decision": {
+        "action": "complete",
+        "target": {},
+        "safetyClass": "safe",
+        "reason": "Observed a terminal page state for the lookup goal."
+      }
+    }
+  },
+  {
+    "timestamp": "2026-08-16T21:54:53.377Z",
+    "level": "info",
+    "event": "planner_marked_complete",
+    "data": {
+      "checkpointReached": true
+    }
+  },
+  {
+    "timestamp": "2026-08-16T21:54:53.378Z",
+    "level": "info",
+    "event": "goal_reached",
+    "data": {
+      "url": "http://127.0.0.1:49331/member/12345",
+      "title": "Account Summary - Mock Legacy Bank",
+      "text": "FIServ-ish Core Banking Console - Demo Credit Union Account Summary Member Name Avery Johnson Savings Balance $4,210.44 Sub-accounts Open new sub-account"
+    }
+  }
+]

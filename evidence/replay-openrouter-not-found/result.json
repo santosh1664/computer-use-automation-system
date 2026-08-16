@@ -1,0 +1,9 @@
+{
+  "status": "business_outcome",
+  "runId": "replay-2026-08-15T04-49-03-181Z",
+  "outcome": "member_not_found",
+  "stepId": "discovered-2",
+  "evidence": [
+    "evidence/replay-openrouter-not-found/member_not_found.png"
+  ]
+}
