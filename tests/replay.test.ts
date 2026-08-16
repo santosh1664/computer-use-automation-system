@@ -54,4 +54,49 @@ describe("replayArtifact", () => {
       outcome: "member_not_found"
     });
   });
+
+  it("returns a recoverable result when a handler is classified recoverable", async () => {
+    const artifact = createLookupBalanceArtifact({
+      baseUrl: app.baseUrl,
+      recordedBy: "test",
+      evidenceRunId: "test-discovery"
+    });
+    artifact.errorHandlers = [
+      { outcome: "member_not_found_transient", whenTextPresent: "No member found", classification: "recoverable" }
+    ];
+
+    const result = await replayArtifact({
+      artifact,
+      params: { memberId: "00000" },
+      evidenceDir: ".evidence-tmp/replay-recoverable"
+    });
+
+    expect(result).toMatchObject({
+      status: "recoverable",
+      outcome: "member_not_found_transient",
+      recovered: false
+    });
+  });
+
+  it("returns a hard failure when a handler is classified failure", async () => {
+    const artifact = createLookupBalanceArtifact({
+      baseUrl: app.baseUrl,
+      recordedBy: "test",
+      evidenceRunId: "test-discovery"
+    });
+    artifact.errorHandlers = [
+      { outcome: "unexpected_validation_error", whenTextPresent: "Validation error", classification: "failure" }
+    ];
+
+    const result = await replayArtifact({
+      artifact,
+      params: { memberId: "1" },
+      evidenceDir: ".evidence-tmp/replay-declared-failure"
+    });
+
+    expect(result.status).toBe("failure");
+    if (result.status === "failure") {
+      expect(result.observed).toContain("unexpected_validation_error");
+    }
+  });
 });

@@ -115,9 +115,11 @@ export async function replayArtifact(input: {
       const observed = await observePage(surface.page);
       const screenshotPath = await saveScreenshot(surface.page, path.join(input.evidenceDir, "checkpoint-failed.png"));
       evidence.push(screenshotPath);
+      await appendLog(events, { level: "error", event: "checkpoint_failed", data: { expected: input.artifact.checkpoint, observed: observed.text } });
       await writeRunLog(input.evidenceDir, events);
       return failure(runId, "checkpoint", input.artifact.checkpoint.value, observed.text, evidence);
     }
+    await appendLog(events, { level: "info", event: "checkpoint_verified", data: { checkpoint: input.artifact.checkpoint } });
 
     const outputs = await extractOutputs(surface.page, input.artifact.outputs);
     const screenshotPath = await saveScreenshot(surface.page, path.join(input.evidenceDir, "replay-success.png"));
@@ -148,6 +150,14 @@ async function handlePostAction(ctx: {
     await writeRunLog(evidenceDir, events);
     if (handler.classification === "business_outcome") {
       return { status: "business_outcome", runId, outcome: handler.outcome, stepId: step.id, evidence };
+    }
+    if (handler.classification === "recoverable") {
+      // No bounded auto-recovery (dismiss/retry) is implemented yet, so this
+      // always reports recovered: false rather than swallowing the condition.
+      return { status: "recoverable", runId, outcome: handler.outcome, stepId: step.id, recovered: false, evidence };
+    }
+    if (handler.classification === "failure") {
+      return failure(runId, step.id, "no declared hard-failure condition to be present", `${handler.outcome}: matched "${handler.whenTextPresent}"`, evidence);
     }
   }
   return undefined;
